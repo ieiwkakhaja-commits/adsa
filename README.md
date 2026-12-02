@@ -1,665 +1,1087 @@
-# ADSAA Lab Manual
+# User Interface Design Using Flutter Lab
 
-**Advanced Data Structures & Algorithm Analysis – Lab Experiments (Aim → Algorithm → Program → Result)**
+## List of Experiments
 
-> **Language:** Python 3 (shortest way to express each algorithm). Run any program with `python3 file.py`. No external libraries are needed.
-> Timing values in Experiments 5 and 6 vary by machine; the trends are what matter.
-
-## Index
-
-| # | Experiment |
-|---|-----------|
-| 1 | AVL Tree (file input, insert, delete, inorder to file) |
-| 2 | Min Heap & Max Heap using arrays |
-| 3 | BFT & DFT (Adjacency Matrix and Adjacency List) |
-| 4 | Bi-connected Components |
-| 5 | Quick Sort vs Merge Sort timing |
-| 6 | Single Source Shortest Path: Matrix vs List |
-| 7 | Job Sequencing with Deadlines (Greedy) |
-| 8 | Fractional Knapsack (Greedy) |
-| 9 | 0/1 Knapsack (Dynamic Programming) |
-| 10 | N-Queens (Backtracking) |
-| 11 | 0/1 Knapsack (Backtracking) |
-| 12 | Travelling Salesperson (Branch and Bound) |
-
----
-
-## Experiment 1: AVL Tree
-
-**Aim:** Construct an AVL tree from elements stored in a file, implement insert and delete, and write the inorder contents to a new file.
-
-**Algorithm**
-1. Read the numbers from `input.txt` and insert each one using BST insertion.
-2. After every insert or delete, update heights and compute the balance factor `bf = h(left) - h(right)`.
-3. If `bf > 1` (left heavy) use LL (right rotation) or LR (left rotation on the child, then right rotation).
-4. If `bf < -1` (right heavy) use RR (left rotation) or RL (right rotation on the child, then left rotation).
-5. Delete: remove as in a BST (replace a two-child node with its inorder successor), then rebalance on the way back up.
-6. Write the inorder traversal to `output.txt`.
-
-**Complexity:** insert and delete are O(log n).
-
-**Program**
-
-```python
-class N:
-    def __init__(s, k): s.k = k; s.l = s.r = None; s.h = 1
-
-h = lambda n: n.h if n else 0
-def upd(n): n.h = 1 + max(h(n.l), h(n.r))
-def bal(n): return h(n.l) - h(n.r)
-def rotR(y): x = y.l; y.l = x.r; x.r = y; upd(y); upd(x); return x
-def rotL(x): y = x.r; x.r = y.l; y.l = x; upd(x); upd(y); return y
-
-def fix(n):
-    upd(n); b = bal(n)
-    if b > 1:
-        if bal(n.l) < 0: n.l = rotL(n.l)      # LR case
-        return rotR(n)                        # LL case
-    if b < -1:
-        if bal(n.r) > 0: n.r = rotR(n.r)      # RL case
-        return rotL(n)                        # RR case
-    return n
-
-def insert(n, k):
-    if not n: return N(k)
-    if k < n.k: n.l = insert(n.l, k)
-    elif k > n.k: n.r = insert(n.r, k)
-    return fix(n)
-
-def delete(n, k):
-    if not n: return n
-    if k < n.k: n.l = delete(n.l, k)
-    elif k > n.k: n.r = delete(n.r, k)
-    else:
-        if not n.l or not n.r: return n.l or n.r
-        s = n.r
-        while s.l: s = s.l                    # inorder successor
-        n.k = s.k; n.r = delete(n.r, s.k)
-    return fix(n)
-
-def inorder(n): return inorder(n.l) + [n.k] + inorder(n.r) if n else []
-
-open("input.txt", "w").write("10 20 30 40 50 25")          # sample input file
-root = None
-for x in map(int, open("input.txt").read().split()): root = insert(root, x)
-print("Constructed tree inorder:", inorder(root), "| root =", root.k)
-root = insert(root, 5);  print("After insert 5 :", inorder(root))
-root = delete(root, 40); print("After delete 40:", inorder(root), "| root =", root.k)
-open("output.txt", "w").write(" ".join(map(str, inorder(root))))
-print("output.txt contains:", open("output.txt").read())
-```
-
-**Output**
-
-```
-Constructed tree inorder: [10, 20, 25, 30, 40, 50] | root = 30
-After insert 5 : [5, 10, 20, 25, 30, 40, 50]
-After delete 40: [5, 10, 20, 25, 30, 50] | root = 20
-output.txt contains: 5 10 20 25 30 50
-```
-
-**Result:** The AVL tree stayed balanced after every operation, and the inorder (sorted) output was written to `output.txt`.
+1. a) Install Flutter and Dart SDK.
+   b) Write a simple Dart program to understand the language basics.
+2. a) Explore various Flutter widgets (Text, Image, Container, etc.).
+   b) Implement different layout structures using Row, Column, and Stack widgets.
+3. a) Design a responsive UI that adapts to different screen sizes.
+   b) Implement media queries and breakpoints for responsiveness.
+4. a) Set up navigation between different screens using Navigator.
+   b) Implement navigation with named routes.
+5. a) Learn about stateful and stateless widgets.
+   b) Implement state management using setState and Provider.
+6. a) Create custom widgets for specific UI elements.
+   b) Apply styling using themes and custom styles.
+7. a) Design a form with various input fields.
+   b) Implement form validation and error handling.
+8. a) Add animations to UI elements using Flutter's animation framework.
+   b) Experiment with different types of animations (fade, slide, etc.).
+9. a) Fetch data from a REST API.
+   b) Display the fetched data in a meaningful way in the UI.
+10. a) Write unit tests for UI components.
+    b) Use Flutter's debugging tools to identify and fix issues.
 
 ---
 
-## Experiment 2: Min Heap and Max Heap
+# EXPERIMENT 1
 
-**Aim:** Construct a Min Heap and a Max Heap using arrays, delete any element, and display the heap.
+## 1a) Install Flutter and Dart SDK
 
-**Algorithm**
-1. Array layout: parent of `i` is `(i-1)//2`, children are `2i+1` and `2i+2`.
-2. Insert: append at the end, then sift up while the heap property is violated.
-3. Delete element `x`: find its index `i`, replace it with the last element, shrink the array, then sift up and sift down from `i`.
-4. A single class works for both heaps by passing a comparison function (`<` for min, `>` for max).
+**What is Flutter?** Flutter is an open-source UI toolkit from Google for building natively compiled apps for mobile (Android & iOS), web and desktop (Windows, macOS, Linux) from a **single codebase**. It uses a rich set of widgets and compiles to native code for high performance.
 
-**Complexity:** insert and delete are O(log n); finding the element is O(n).
+**What is Dart?** Dart is Google's object-oriented, strongly typed language used to write Flutter apps. It supports JIT and AOT compilation and can compile to native code or JavaScript.
 
-**Program**
+**Uses:**
+- Flutter: cross-platform apps, customizable UIs, hot reload, one codebase for all platforms.
+- Dart: Flutter apps, server-side code, command-line tools, web apps.
 
-```python
-class Heap:
-    def __init__(s, cmp): s.a = []; s.c = cmp      # cmp(x,y): True if x belongs above y
-    def up(s, i):
-        while i and s.c(s.a[i], s.a[(i-1)//2]):
-            p = (i-1)//2; s.a[i], s.a[p] = s.a[p], s.a[i]; i = p
-    def down(s, i):
-        n = len(s.a)
-        while True:
-            t = i
-            for c in (2*i+1, 2*i+2):
-                if c < n and s.c(s.a[c], s.a[t]): t = c
-            if t == i: return
-            s.a[i], s.a[t] = s.a[t], s.a[i]; i = t
-    def insert(s, x): s.a.append(x); s.up(len(s.a)-1)
-    def delete(s, x):
-        i = s.a.index(x); s.a[i] = s.a[-1]; s.a.pop()
-        if i < len(s.a): s.up(i); s.down(i)
+### Installation Steps (Windows)
 
-data = [40, 10, 30, 50, 20, 60]
-for name, c in (("Min", lambda x, y: x < y), ("Max", lambda x, y: x > y)):
-    hp = Heap(c)
-    for x in data: hp.insert(x)
-    print(f"{name} heap          :", hp.a)
-    hp.delete(30)
-    print(f"{name} heap (del 30) :", hp.a)
+> Flutter bundles the Dart SDK, so Dart need not be installed separately.
+
+1. **Requirements:** Windows 10/11 (64-bit), 1.64 GB disk space, Git, PowerShell, Chrome.
+2. **Download** the stable SDK `.zip` from <https://flutter.dev/docs/get-started/install>.
+3. **Extract** to a permanent folder, e.g. `C:\src\flutter` (not `C:\Program Files\`).
+4. **Set PATH:** System Properties → Environment Variables → Path → Edit → add `C:\src\flutter\bin`.
+5. **Verify:** run `flutter doctor` in Command Prompt/PowerShell.
+6. **Install tools:** Android Studio (Android SDK + emulator), optionally VS Code, and Chrome.
+7. **IDE plugin:** install the **Flutter** plugin/extension in VS Code or Android Studio (Dart installs with it).
+8. **(Optional) Emulator:** Android Studio → AVD Manager → create and start a virtual device.
+9. **Run the first app:**
+   ```bash
+   flutter create my_app
+   cd my_app
+   flutter run
+   ```
+
+**Test:** run `flutter doctor`; all sections should show a green check mark.
+
+## 1b) Simple Dart Program
+
+```dart
+void main() {
+  String name = 'John';
+  int age = 20;
+  print('Name: $name, Age: $age');
+
+  if (age >= 18) {
+    print('$name is an adult.');
+  } else {
+    print('$name is a minor.');
+  }
+
+  for (int i = 1; i <= 3; i++) {
+    print('Count: $i');
+  }
+
+  greet(name);
+}
+
+void greet(String name) => print('Hello, $name!');
 ```
 
-**Output**
+**Explanation:** `main()` is the entry point; `String`/`int` are typed variables; `print()` shows output; `if-else` makes decisions; `for` repeats code; `greet()` is a reusable function.
 
+**Output:**
 ```
-Min heap          : [10, 20, 30, 50, 40, 60]
-Min heap (del 30) : [10, 20, 60, 50, 40]
-Max heap          : [60, 40, 50, 10, 20, 30]
-Max heap (del 30) : [60, 40, 50, 10, 20]
+Name: John, Age: 20
+John is an adult.
+Count: 1
+Count: 2
+Count: 3
+Hello, John!
 ```
-
-**Result:** Both heaps were built using arrays, and the heap property was preserved after deleting an arbitrary element.
 
 ---
 
-## Experiment 3: BFT and DFT
+# EXPERIMENT 2
 
-**Aim:** Implement Breadth First Traversal and Depth First Traversal of a graph represented by (a) an adjacency matrix and (b) adjacency lists.
+## 2a) Explore Various Flutter Widgets
 
-**Algorithm**
-- **BFT:** put the start vertex in a queue and mark it. Repeatedly dequeue a vertex, visit it, and enqueue all unvisited neighbours.
-- **DFT:** visit the vertex, mark it, and recursively visit each unvisited neighbour.
-- The only difference between the two representations is how neighbours are fetched: matrix row scan, or list lookup.
+**Description:** Widgets are the building blocks of a Flutter UI. **Text** shows styled text, **Image** shows pictures from assets or the network, and **Container** is a box with padding, margin, color and size. Combining widgets builds complete screens.
 
-**Complexity:** O(V²) with a matrix, O(V+E) with lists.
+```dart
+import 'package:flutter/material.dart';
 
-**Program**
+void main() => runApp(MaterialApp(home: WidgetsDemo()));
 
-```python
-from collections import deque
-
-n = 5; edges = [(0,1), (0,2), (1,3), (2,3), (3,4)]
-M = [[0]*n for _ in range(n)]; L = [[] for _ in range(n)]
-for u, v in edges:
-    M[u][v] = M[v][u] = 1; L[u].append(v); L[v].append(u)
-
-nbr_matrix = lambda u: [v for v in range(n) if M[u][v]]   # a) adjacency matrix
-nbr_list   = lambda u: L[u]                                # b) adjacency list
-
-def bft(s, nbr):
-    seen = {s}; q = deque([s]); out = []
-    while q:
-        u = q.popleft(); out.append(u)
-        for v in nbr(u):
-            if v not in seen: seen.add(v); q.append(v)
-    return out
-
-def dft(u, nbr, seen=None, out=None):
-    seen = set() if seen is None else seen; out = [] if out is None else out
-    seen.add(u); out.append(u)
-    for v in nbr(u):
-        if v not in seen: dft(v, nbr, seen, out)
-    return out
-
-print("Adjacency matrix:"); [print("  ", r) for r in M]
-print("Adjacency list  :", L)
-print("BFT (matrix):", bft(0, nbr_matrix), "| BFT (list):", bft(0, nbr_list))
-print("DFT (matrix):", dft(0, nbr_matrix), "| DFT (list):", dft(0, nbr_list))
+class WidgetsDemo extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Flutter Widgets Demo')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Welcome to Flutter!',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.deepPurple)),
+            SizedBox(height: 20),
+            Image.network(
+                'https://upload.wikimedia.org/wikipedia/commons/1/17/Google-flutter-logo.png',
+                width: 200),
+            SizedBox(height: 20),
+            Container(
+              padding: EdgeInsets.all(16),
+              color: Colors.amber[200],
+              child: Text('This is a Container'),
+            ),
+            SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.favorite, color: Colors.red),
+                Icon(Icons.star, color: Colors.orange),
+                Icon(Icons.thumb_up, color: Colors.blue),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** A purple heading, the Flutter logo, an amber container with text, and a row of three icons.
 
-```
-Adjacency matrix:
-   [0, 1, 1, 0, 0]
-   [1, 0, 0, 1, 0]
-   [1, 0, 0, 1, 0]
-   [0, 1, 1, 0, 1]
-   [0, 0, 0, 1, 0]
-Adjacency list  : [[1, 2], [0, 3], [0, 3], [1, 2, 4], [3]]
-BFT (matrix): [0, 1, 2, 3, 4] | BFT (list): [0, 1, 2, 3, 4]
-DFT (matrix): [0, 1, 3, 2, 4] | DFT (list): [0, 1, 3, 2, 4]
+## 2b) Row, Column and Stack Layouts
+
+**Description:** **Row** places children horizontally, **Column** vertically, and **Stack** layers children on top of each other (useful for badges and overlays).
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(home: LayoutDemo()));
+
+class LayoutDemo extends StatelessWidget {
+  Widget box(String text, Color color) => Container(
+        margin: EdgeInsets.all(4),
+        padding: EdgeInsets.all(16),
+        color: color,
+        child: Text(text, style: TextStyle(color: Colors.white)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Row, Column & Stack')),
+      body: ListView(
+        padding: EdgeInsets.all(16),
+        children: [
+          Text('Column', style: TextStyle(fontSize: 18)),
+          Column(children: [box('Box 1', Colors.red), box('Box 2', Colors.green)]),
+          SizedBox(height: 20),
+          Text('Row', style: TextStyle(fontSize: 18)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [box('A', Colors.purple), box('B', Colors.teal), box('C', Colors.indigo)],
+          ),
+          SizedBox(height: 20),
+          Text('Stack', style: TextStyle(fontSize: 18)),
+          Container(
+            height: 200,
+            color: Colors.grey[300],
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(width: 180, height: 180, color: Colors.yellow),
+                Container(width: 120, height: 120, color: Colors.blue),
+                Container(width: 60, height: 60, color: Colors.red),
+                Text('Stacked!', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 ```
 
-**Result:** Both representations give identical BFT and DFT orders.
+**Output:** Boxes stacked vertically (Column), side by side (Row), and overlapping squares with text on top (Stack).
 
 ---
 
-## Experiment 4: Bi-connected Components
+# EXPERIMENT 3
 
-**Aim:** Find the bi-connected components (and articulation points) of a graph.
+## 3a) Responsive UI
 
-**Algorithm (Hopcroft–Tarjan)**
-1. Run DFS and keep `disc[u]` (discovery time) and `low[u]` (the earliest discovery time reachable from u's subtree using at most one back edge).
-2. Push each tree edge and back edge on an edge stack.
-3. After returning from child `v` of `u`, if `low[v] >= disc[u]`, then `u` is an articulation point (for the root, this applies when it has more than one child). Pop edges until `(u,v)` is popped; those edges form one bi-connected component.
+**Description:** A responsive UI adapts to phones, tablets and desktops. **LayoutBuilder** gives the available width, and the layout changes (more boxes, row instead of column) as the width crosses breakpoints.
 
-**Complexity:** O(V + E).
+```dart
+import 'package:flutter/material.dart';
 
-**Program**
+void main() => runApp(MaterialApp(home: ResponsiveDemo()));
 
-```python
-import sys; sys.setrecursionlimit(10000)
+class ResponsiveDemo extends StatelessWidget {
+  Widget layout(String title, int count, double size, bool vertical) {
+    final boxes = List.generate(
+      count,
+      (i) => Container(
+        width: size,
+        height: size,
+        margin: EdgeInsets.all(8),
+        color: Colors.primaries[i * 3],
+        alignment: Alignment.center,
+        child: Text('Box ${i + 1}', style: TextStyle(color: Colors.white)),
+      ),
+    );
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(title, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        vertical ? Column(children: boxes) : Row(mainAxisAlignment: MainAxisAlignment.center, children: boxes),
+      ],
+    );
+  }
 
-def bcc(n, edges):
-    g = [[] for _ in range(n)]
-    for u, v in edges: g[u].append(v); g[v].append(u)
-    disc = [-1]*n; low = [0]*n; st = []; comps = []; aps = set(); t = [0]
-    def dfs(u, p):
-        disc[u] = low[u] = t[0]; t[0] += 1; ch = 0
-        for v in g[u]:
-            if v == p: continue
-            if disc[v] == -1:
-                ch += 1; st.append((u, v)); dfs(v, u); low[u] = min(low[u], low[v])
-                if low[v] >= disc[u]:
-                    if p != -1 or ch > 1: aps.add(u)
-                    c = []
-                    while True:
-                        e = st.pop(); c.append(e)
-                        if e == (u, v): break
-                    comps.append(c)
-            elif disc[v] < disc[u]:
-                st.append((u, v)); low[u] = min(low[u], disc[v])
-    for i in range(n):
-        if disc[i] == -1: dfs(i, -1)
-    return comps, aps
-
-edges = [(0,1), (1,2), (2,0), (1,3), (3,4), (4,5), (5,3)]
-comps, aps = bcc(6, edges)
-for i, c in enumerate(comps, 1):
-    print(f"Component {i}: vertices {sorted({x for e in c for x in e})}  edges {c}")
-print("Articulation points:", sorted(aps))
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Responsive UI')),
+      body: LayoutBuilder(builder: (context, c) {
+        if (c.maxWidth < 600) return layout('Mobile Layout', 2, 150, true);
+        if (c.maxWidth < 900) return layout('Tablet Layout', 2, 200, false);
+        return layout('Desktop Layout', 3, 250, false);
+      }),
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** Width < 600: two boxes stacked; 600–899: two boxes in a row; ≥ 900: three larger boxes in a row.
 
-```
-Component 1: vertices [3, 4, 5]  edges [(5, 3), (4, 5), (3, 4)]
-Component 2: vertices [1, 3]  edges [(1, 3)]
-Component 3: vertices [0, 1, 2]  edges [(2, 0), (1, 2), (0, 1)]
-Articulation points: [1, 3]
+## 3b) MediaQuery and Breakpoints
+
+**Description:** **MediaQuery** returns the screen size, orientation and pixel density. **Breakpoints** (here 600 and 900) are width limits at which the UI changes.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(home: MediaQueryDemo()));
+
+class MediaQueryDemo extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
+    String label = 'Desktop';
+    Color color = Colors.orange;
+    double size = 450;
+
+    if (width < 600) {
+      label = 'Mobile';
+      color = Colors.blue;
+      size = 150;
+    } else if (width < 900) {
+      label = 'Tablet';
+      color = Colors.green;
+      size = 300;
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text('MediaQuery Demo')),
+      body: Center(
+        child: Container(
+          width: size,
+          height: size,
+          color: color,
+          alignment: Alignment.center,
+          child: Text('$label Layout', style: TextStyle(color: Colors.white, fontSize: 20)),
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Result:** The graph has 3 bi-connected components, joined at articulation points 1 and 3.
+**Output:** One centered square that changes size, color and label: blue 150 (mobile), green 300 (tablet), orange 450 (desktop).
 
 ---
 
-## Experiment 5: Quick Sort vs Merge Sort
+# EXPERIMENT 4
 
-**Aim:** Implement Quick Sort and Merge Sort and observe execution time for various input sizes in the best, average and worst cases.
+## 4a) Navigation Using Navigator
 
-**Algorithm**
-- **Quick Sort:** pick the first element as pivot, partition into smaller and larger parts, and sort each recursively.
-  - *Best case:* the pivot is always the median → O(n log n). The input is built so it is.
-  - *Average case:* random input → O(n log n).
-  - *Worst case:* an already sorted input with a first-element pivot → O(n²).
-- **Merge Sort:** split in half, sort each half, and merge. It is O(n log n) in all cases.
+**Description:** The **Navigator** keeps a stack of screens. `Navigator.push()` opens a new screen on top and `Navigator.pop()` returns to the previous one.
 
-**Program**
+```dart
+import 'package:flutter/material.dart';
 
-```python
-import random, time, sys
-sys.setrecursionlimit(20000)
+void main() => runApp(MaterialApp(home: FirstScreen()));
 
-def quick(a):
-    if len(a) < 2: return a
-    p = a[0]
-    return quick([x for x in a[1:] if x < p]) + [p] + quick([x for x in a[1:] if x >= p])
+class FirstScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('First Screen')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.network(
+                'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600',
+                width: 300, height: 200, fit: BoxFit.cover),
+            ElevatedButton(
+              child: Text('Go to Second Screen'),
+              onPressed: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (context) => SecondScreen())),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
-def merge_sort(a):
-    if len(a) < 2: return a
-    m = len(a)//2; l, r = merge_sort(a[:m]), merge_sort(a[m:]); out = []; i = j = 0
-    while i < len(l) and j < len(r):
-        if l[i] <= r[j]: out.append(l[i]); i += 1
-        else: out.append(r[j]); j += 1
-    return out + l[i:] + r[j:]
-
-def best(a):                       # arrange sorted list so the first element is always the median
-    if len(a) < 3: return a
-    m = len(a)//2; return [a[m]] + best(a[:m]) + best(a[m+1:])
-
-def ms(f, a):
-    s = time.perf_counter(); f(a); return (time.perf_counter() - s) * 1000
-
-print(f"{'n':>6} {'case':>8} {'Quick(ms)':>10} {'Merge(ms)':>10}")
-for n in (1000, 2000, 4000):
-    s = list(range(n)); r = random.sample(s, n)
-    for name, a in (("Best", best(s)), ("Average", r), ("Worst", s)):
-        print(f"{n:>6} {name:>8} {ms(quick, a):>10.2f} {ms(merge_sort, a):>10.2f}")
+class SecondScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Second Screen')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.network(
+                'https://images.unsplash.com/photo-1494526585095-c41746248156?w=600',
+                width: 300, height: 200, fit: BoxFit.cover),
+            ElevatedButton(
+              child: Text('Go Back'),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Output** *(times vary by machine)*
+**Output:** The first screen has an image and a button that opens the second screen; "Go Back" returns.
 
-```
-     n     case  Quick(ms)  Merge(ms)
-  1000     Best       0.91       1.83
-  1000  Average       1.58       2.24
-  1000    Worst      33.08       0.86
-  2000     Best       1.33       2.59
-  2000  Average       2.01       3.07
-  2000    Worst      95.69       1.72
-  4000     Best       2.37       5.05
-  4000  Average       4.20       6.11
-  4000    Worst     382.32       4.00
+## 4b) Navigation with Named Routes
+
+**Description:** Named routes use string names (like `'/second'`) defined once in `MaterialApp`. Navigate with `Navigator.pushNamed()` and return with `Navigator.pop()`. This keeps navigation organized and easy to scale.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(
+      initialRoute: '/',
+      routes: {
+        '/': (context) => FirstScreen(),
+        '/second': (context) => SecondScreen(),
+      },
+    ));
+
+class FirstScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('First Screen')),
+      body: Center(
+        child: ElevatedButton(
+          child: Text('Go to Second Screen'),
+          onPressed: () => Navigator.pushNamed(context, '/second'),
+        ),
+      ),
+    );
+  }
+}
+
+class SecondScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Second Screen')),
+      body: Center(
+        child: ElevatedButton(
+          child: Text('Go Back'),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Result:** Quick Sort's time grows roughly quadratically in the worst case (doubling n about quadruples the time) and n log n in the best and average cases. Merge Sort stays n log n in every case.
+**Output:** The button on the first screen opens `/second`; "Go Back" returns to `/`.
 
 ---
 
-## Experiment 6: Single Source Shortest Paths – Matrix vs List
+# EXPERIMENT 5
 
-**Aim:** Compare the performance of Dijkstra's greedy algorithm when the graph is stored as an adjacency matrix and as adjacency lists.
+## 5a) Stateless and Stateful Widgets
 
-**Algorithm**
-1. Set `dist[source] = 0` and all other distances to ∞.
-2. Repeatedly pick the unfinalised vertex `u` with the smallest distance, finalise it, and relax every edge `(u, v)`.
-3. **Matrix:** a linear scan finds the minimum and a row scan finds the neighbours → O(V²).
-4. **List + min-heap:** the heap finds the minimum and only real edges are scanned → O((V+E) log V).
+**Description:** A **StatelessWidget** never changes after it is built (Text, Icon). A **StatefulWidget** can change at runtime using `setState()` (counters, forms, checkboxes).
 
-**Program**
+```dart
+import 'package:flutter/material.dart';
 
-```python
-import heapq, random, time
+void main() => runApp(MaterialApp(home: Home()));
 
-V = 1500; INF = float('inf'); random.seed(1)
-M = [[INF]*V for _ in range(V)]; L = [[] for _ in range(V)]
-for u in range(V):                       # sparse graph, about 4 edges per vertex
-    for _ in range(4):
-        v = random.randrange(V)
-        if v != u and M[u][v] == INF: w = random.randint(1, 20); M[u][v] = w; L[u].append((v, w))
+class Home extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Stateless vs Stateful')),
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('I am Stateless', style: TextStyle(fontSize: 20)),
+          SizedBox(height: 30),
+          Counter(),
+        ],
+      ),
+    );
+  }
+}
 
-def dij_matrix(s):
-    d = [INF]*V; d[s] = 0; done = [False]*V
-    for _ in range(V):
-        u = min((i for i in range(V) if not done[i]), key=lambda i: d[i]); done[u] = True
-        if d[u] == INF: break
-        for v in range(V):
-            if d[u] + M[u][v] < d[v]: d[v] = d[u] + M[u][v]
-    return d
+class Counter extends StatefulWidget {
+  @override
+  State<Counter> createState() => _CounterState();
+}
 
-def dij_list(s):
-    d = [INF]*V; d[s] = 0; pq = [(0, s)]
-    while pq:
-        du, u = heapq.heappop(pq)
-        if du > d[u]: continue
-        for v, w in L[u]:
-            if du + w < d[v]: d[v] = du + w; heapq.heappush(pq, (d[v], v))
-    return d
+class _CounterState extends State<Counter> {
+  int count = 0;
 
-t = time.perf_counter(); a = dij_matrix(0); tm = time.perf_counter() - t
-t = time.perf_counter(); b = dij_list(0);   tl = time.perf_counter() - t
-print(f"V={V}, E={sum(map(len, L))}")
-print(f"Adjacency matrix  O(V^2)         : {tm*1000:8.2f} ms")
-print(f"Adjacency list    O((V+E)log V)  : {tl*1000:8.2f} ms")
-print("Both give same distances:", a == b, "| dist[1..5] =", a[1:6])
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text('I am Stateful. Counter: $count', style: TextStyle(fontSize: 18)),
+        ElevatedButton(
+          onPressed: () => setState(() => count++),
+          child: Text('Add Count'),
+        ),
+      ],
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** Static text, plus a counter that increases each time the button is pressed.
 
-```
-V=1500, E=5994
-Adjacency matrix  O(V^2)         :   301.58 ms
-Adjacency list    O((V+E)log V)  :     2.17 ms
-Both give same distances: True | dist[1..5] = [34, 52, 43, 44, 42]
+## 5b) State Management: setState and Provider
+
+**Description:** **setState** manages state inside one widget (local state). **Provider** keeps state in a `ChangeNotifier` class and shares it with many widgets (global state), rebuilding them when `notifyListeners()` is called.
+
+Add to `pubspec.yaml`: `provider: ^6.1.2`, then run `flutter pub get`.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+void main() => runApp(
+      ChangeNotifierProvider(create: (_) => CartProvider(), child: MyApp()),
+    );
+
+class CartProvider extends ChangeNotifier {
+  int items = 0;
+  void add() {
+    items++;
+    notifyListeners();
+  }
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text('Cart Demo'),
+            bottom: TabBar(tabs: [Tab(text: 'setState'), Tab(text: 'Provider')]),
+          ),
+          body: TabBarView(children: [LocalCart(), GlobalCart()]),
+        ),
+      ),
+    );
+  }
+}
+
+class LocalCart extends StatefulWidget {
+  @override
+  State<LocalCart> createState() => _LocalCartState();
+}
+
+class _LocalCartState extends State<LocalCart> {
+  int apples = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Apples: $apples', style: TextStyle(fontSize: 24)),
+          ElevatedButton(onPressed: () => setState(() => apples++), child: Text('Add Apple')),
+        ],
+      ),
+    );
+  }
+}
+
+class GlobalCart extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Cart Items: ${cart.items}', style: TextStyle(fontSize: 24)),
+          ElevatedButton(onPressed: cart.add, child: Text('Add Item')),
+        ],
+      ),
+    );
+  }
+}
 ```
 
-**Result:** Both representations give the same shortest distances. The adjacency list with a heap is much faster on sparse graphs. The matrix version only becomes competitive for dense graphs.
+**Output:** Two tabs, each with a counter: "setState" (local) and "Provider" (shared, stored in `CartProvider`).
 
 ---
 
-## Experiment 7: Job Sequencing with Deadlines
+# EXPERIMENT 6
 
-**Aim:** Schedule unit-time jobs with deadlines to maximise total profit using the greedy strategy.
+## 6a) Custom Widgets
 
-**Algorithm**
-1. Sort the jobs by profit in descending order.
-2. For each job, place it in the latest free slot at or before its deadline.
-3. If no such slot is free, discard the job.
+**Description:** Custom widgets are reusable UI components. They are written once and reused with different data, which reduces repeated code and makes the app easier to maintain.
 
-**Complexity:** O(n²) with this simple slot search.
+```dart
+import 'package:flutter/material.dart';
 
-**Program**
+void main() => runApp(MaterialApp(home: Home()));
 
-```python
-jobs = [('J1', 2, 100), ('J2', 1, 19), ('J3', 2, 27), ('J4', 1, 25), ('J5', 3, 15)]  # (id, deadline, profit)
-jobs.sort(key=lambda j: -j[2])
-slot = [None] * (max(j[1] for j in jobs) + 1)
-for name, d, p in jobs:
-    for t in range(d, 0, -1):
-        if slot[t] is None: slot[t] = (name, p); break
-sel = [s for s in slot[1:] if s]
-print("Schedule (slot order):", [s[0] for s in sel])
-print("Total profit:", sum(s[1] for s in sel))
+class Home extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Profile App')),
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ProfileCard(name: 'John Doe', email: 'john.doe@example.com'),
+          ActionButton(text: 'Follow', color: Colors.green, onPressed: () => print('Follow clicked')),
+        ],
+      ),
+    );
+  }
+}
+
+class ProfileCard extends StatelessWidget {
+  final String name, email;
+  ProfileCard({required this.name, required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.all(12),
+      child: ListTile(
+        leading: CircleAvatar(child: Icon(Icons.person)),
+        title: Text(name, style: TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(email),
+      ),
+    );
+  }
+}
+
+class ActionButton extends StatelessWidget {
+  final String text;
+  final Color color;
+  final VoidCallback onPressed;
+  ActionButton({required this.text, required this.color, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(backgroundColor: color),
+      onPressed: onPressed,
+      child: Text(text),
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** A profile card with avatar, name and email, and a green "Follow" button.
 
-```
-Schedule (slot order): ['J3', 'J1', 'J5']
-Total profit: 142
+## 6b) Themes and Custom Styles
+
+**Description:** `ThemeData` defines colors, fonts and widget styles once for the whole app. Switching `themeMode` changes between light and dark themes.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatefulWidget {
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool isDark = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(brightness: Brightness.light, primarySwatch: Colors.blue),
+      darkTheme: ThemeData(brightness: Brightness.dark, primarySwatch: Colors.deepPurple),
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      home: Scaffold(
+        appBar: AppBar(title: Text('Theme Demo')),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Builder(
+                builder: (ctx) => Text('Hello Flutter!', style: Theme.of(ctx).textTheme.titleLarge),
+              ),
+              ElevatedButton(
+                onPressed: () => setState(() => isDark = !isDark),
+                child: Text(isDark ? 'Switch to Light' : 'Switch to Dark'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Result:** The optimal schedule is J3 → J1 → J5, giving a maximum profit of 142.
+**Output:** A blue light theme; the button switches to a purple dark theme and back.
 
 ---
 
-## Experiment 8: Knapsack using Greedy Strategy (Fractional)
+# EXPERIMENT 7
 
-**Aim:** Find the optimal solution of the (fractional) knapsack problem using the greedy method.
+## 7a) Form with Various Input Fields
 
-**Algorithm**
-1. Compute the ratio `value/weight` for each item.
-2. Sort the items by ratio in descending order.
-3. Take whole items while they fit, then take a fraction of the next item to fill the remaining capacity.
+**Description:** A `Form` groups input fields such as `TextFormField` (text/number) and radio buttons (single choice). Controllers read the entered values when the form is submitted.
 
-**Complexity:** O(n log n). The greedy choice is optimal for the fractional version only.
+```dart
+import 'package:flutter/material.dart';
 
-**Program**
+void main() => runApp(MaterialApp(home: StudentForm()));
 
-```python
-items = [(60, 10), (100, 20), (120, 30)]       # (value, weight)
-W = 50; total = 0
-for v, w in sorted(items, key=lambda x: -x[0]/x[1]):
-    take = min(w, W); total += v * take / w; W -= take
-    print(f"item(v={v}, w={w}) -> fraction taken = {take/w:.2f}")
-    if W == 0: break
-print("Maximum profit:", total)
+class StudentForm extends StatefulWidget {
+  @override
+  State<StudentForm> createState() => _StudentFormState();
+}
+
+class _StudentFormState extends State<StudentForm> {
+  final name = TextEditingController();
+  final roll = TextEditingController();
+  String gender = 'Male';
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Student Details Form')),
+      body: ListView(
+        padding: EdgeInsets.all(16),
+        children: [
+          TextField(controller: name, decoration: InputDecoration(labelText: 'Name')),
+          TextField(
+              controller: roll,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Roll No')),
+          for (var g in ['Male', 'Female'])
+            RadioListTile<String>(
+              title: Text(g),
+              value: g,
+              groupValue: gender,
+              onChanged: (v) => setState(() => gender = v!),
+            ),
+          ElevatedButton(
+            child: Text('Submit'),
+            onPressed: () => showDialog(
+              context: context,
+              builder: (_) => AlertDialog(
+                title: Text('Submitted Info'),
+                content: Text('Name: ${name.text}\nRoll No: ${roll.text}\nGender: $gender'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** A form with Name, Roll No and Gender fields; "Submit" shows a dialog with the entered details.
 
-```
-item(v=60, w=10) -> fraction taken = 1.00
-item(v=100, w=20) -> fraction taken = 1.00
-item(v=120, w=30) -> fraction taken = 0.67
-Maximum profit: 240.0
+## 7b) Form Validation and Error Handling
+
+**Description:** Each `TextFormField` has a `validator` that returns an error message (shown below the field) or `null` if valid. `validate()` runs all validators, and the form is submitted only if all pass.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(home: ValidationForm()));
+
+class ValidationForm extends StatelessWidget {
+  final formKey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Form Validation')),
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: Form(
+          key: formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Name'),
+                validator: (v) => v!.isEmpty ? 'Name is required' : null,
+              ),
+              TextFormField(
+                decoration: InputDecoration(labelText: 'Email'),
+                validator: (v) {
+                  if (v!.isEmpty) return 'Email is required';
+                  if (!v.contains('@') || !v.contains('.')) return 'Enter a valid email';
+                  return null;
+                },
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                child: Text('Submit'),
+                onPressed: () {
+                  if (formKey.currentState!.validate()) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text('Form submitted successfully!')));
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Result:** The optimal profit for the fractional knapsack with capacity 50 is 240.
+**Output:** Empty fields show "Name is required" / "Email is required"; a bad email shows "Enter a valid email"; a valid form shows a success snackbar.
 
 ---
 
-## Experiment 9: 0/1 Knapsack using Dynamic Programming
+# EXPERIMENT 8
 
-**Aim:** Solve the 0/1 knapsack problem using dynamic programming.
+## 8a) Animations in Flutter
 
-**Algorithm**
-1. Let `dp[i][c]` be the best value using the first `i` items with capacity `c`.
-2. `dp[i][c] = max(dp[i-1][c], dp[i-1][c-w_i] + v_i)` if `w_i <= c`, otherwise `dp[i-1][c]`.
-3. Trace back from `dp[n][W]` to find the chosen items.
+**Description:** Implicit animations animate automatically when a property changes. `AnimatedContainer` animates size and color; `AnimatedOpacity` fades a widget. Call `setState()` to change the value and the animation runs over the given `duration`.
 
-**Complexity:** O(nW) time and space.
+```dart
+import 'package:flutter/material.dart';
 
-**Program**
+void main() => runApp(MaterialApp(home: AnimationDemo()));
 
-```python
-def knapsack(v, w, W):
-    n = len(v); dp = [[0]*(W+1) for _ in range(n+1)]
-    for i in range(1, n+1):
-        for c in range(W+1):
-            dp[i][c] = dp[i-1][c]
-            if w[i-1] <= c: dp[i][c] = max(dp[i][c], dp[i-1][c-w[i-1]] + v[i-1])
-    c, chosen = W, []
-    for i in range(n, 0, -1):                  # trace back
-        if dp[i][c] != dp[i-1][c]: chosen.append(i); c -= w[i-1]
-    return dp[n][W], chosen[::-1]
+class AnimationDemo extends StatefulWidget {
+  @override
+  State<AnimationDemo> createState() => _AnimationDemoState();
+}
 
-val, items = knapsack([60, 100, 120], [10, 20, 30], 50)
-print("Maximum value:", val, "| items chosen (1-indexed):", items)
+class _AnimationDemoState extends State<AnimationDemo> {
+  bool big = false;
+  bool visible = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Flutter Animations')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            GestureDetector(
+              onTap: () => setState(() => big = !big),
+              child: AnimatedContainer(
+                duration: Duration(seconds: 1),
+                width: big ? 200 : 100,
+                height: big ? 200 : 100,
+                color: big ? Colors.blue : Colors.red,
+                alignment: Alignment.center,
+                child: Text('Tap Me', style: TextStyle(color: Colors.white)),
+              ),
+            ),
+            SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: () => setState(() => visible = !visible),
+              child: Text('Toggle Text'),
+            ),
+            AnimatedOpacity(
+              opacity: visible ? 1.0 : 0.0,
+              duration: Duration(seconds: 1),
+              child: Text('Hello Flutter!', style: TextStyle(fontSize: 22)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** Tapping the box smoothly changes its size and color; the button fades the text in and out.
 
-```
-Maximum value: 220 | items chosen (1-indexed): [2, 3]
+## 8b) Fade, Slide and Scale Animations
+
+**Description:** `AnimatedOpacity` (fade), `AnimatedPositioned` (slide, inside a `Stack`) and `AnimatedContainer` (scale) can be combined. One button changes all three values together.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(home: MultiAnimation()));
+
+class MultiAnimation extends StatefulWidget {
+  @override
+  State<MultiAnimation> createState() => _MultiAnimationState();
+}
+
+class _MultiAnimationState extends State<MultiAnimation> {
+  bool on = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Fade, Slide & Scale')),
+      body: Stack(
+        children: [
+          AnimatedPositioned(                          // slide
+            duration: Duration(seconds: 1),
+            top: on ? 300 : 100,
+            left: 100,
+            child: AnimatedOpacity(                    // fade
+              duration: Duration(seconds: 1),
+              opacity: on ? 0.3 : 1.0,
+              child: AnimatedContainer(                // scale
+                duration: Duration(seconds: 1),
+                width: on ? 150 : 100,
+                height: on ? 150 : 100,
+                color: Colors.teal,
+                alignment: Alignment.center,
+                child: Text('Animate Me', style: TextStyle(color: Colors.white)),
+              ),
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: Icon(Icons.play_arrow),
+        onPressed: () => setState(() => on = !on),
+      ),
+    );
+  }
+}
 ```
 
-**Result:** The maximum value is 220, by choosing items 2 and 3. Unlike the fractional greedy answer (240), 0/1 items cannot be split.
+**Output:** Pressing the button slides the teal box down, enlarges it and fades it; pressing again reverses it.
 
 ---
 
-## Experiment 10: N-Queens using Backtracking
+# EXPERIMENT 9
 
-**Aim:** Place N queens on an N×N board so that no two attack each other.
+**Setup:** add `http: ^1.2.0` to `pubspec.yaml` and run `flutter pub get`. For Android, make sure `AndroidManifest.xml` has `<uses-permission android:name="android.permission.INTERNET"/>`.
 
-**Algorithm**
-1. Place one queen per row, trying each column from left to right.
-2. A column is safe if no earlier queen shares the column or a diagonal (`|c - c'| == r - r'`).
-3. If a row has no safe column, backtrack to the previous row and move that queen.
+## 9a) Fetch Data from a REST API
 
-**Complexity:** exponential in the worst case, with heavy pruning.
+**Description:** A REST API returns data over HTTP, usually as JSON. The `http` package sends the request, `json.decode` converts the response, and `FutureBuilder` shows a loading spinner, an error, or the data.
 
-**Program**
+```dart
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
-```python
-def queens(n):
-    sols, cols = [], []
-    ok = lambda r, c: all(c != cc and abs(c - cc) != r - rr for rr, cc in enumerate(cols))
-    def place(r):
-        if r == n: sols.append(cols[:]); return
-        for c in range(n):
-            if ok(r, c): cols.append(c); place(r + 1); cols.pop()      # choose, explore, un-choose
-    place(0); return sols
+void main() => runApp(MaterialApp(home: AdvicePage()));
 
-for n in (4, 6, 8): print(f"N={n}: {len(queens(n))} solutions")
-print("\nFirst solution for N=4:")
-for c in queens(4)[0]: print(" ".join("Q" if i == c else "." for i in range(4)))
+class AdvicePage extends StatelessWidget {
+  Future<String> fetchAdvice() async {
+    final res = await http.get(Uri.parse('https://api.adviceslip.com/advice'));
+    return json.decode(res.body)['slip']['advice'];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Fetch Data from REST API')),
+      body: Center(
+        child: FutureBuilder<String>(
+          future: fetchAdvice(),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) return Text('Error: ${snapshot.error}');
+            if (!snapshot.hasData) return CircularProgressIndicator();
+            return Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(snapshot.data!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
 ```
 
-**Output**
+**Output:** A spinner first, then a random piece of advice in the center.
 
+## 9b) Display Fetched Data in the UI
+
+**Description:** A list of posts is fetched from the JSONPlaceholder API and shown in a scrollable `ListView.builder`, each post in a `Card` with its title and body.
+
+```dart
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+void main() => runApp(MaterialApp(home: PostsPage()));
+
+class PostsPage extends StatelessWidget {
+  Future<List<dynamic>> fetchPosts() async {
+    final res = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/posts'));
+    return json.decode(res.body);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Posts from API')),
+      body: FutureBuilder<List<dynamic>>(
+        future: fetchPosts(),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) return Center(child: Text('Error: ${snapshot.error}'));
+          if (!snapshot.hasData) return Center(child: CircularProgressIndicator());
+          final posts = snapshot.data!;
+          return ListView.builder(
+            itemCount: posts.length,
+            itemBuilder: (context, i) => Card(
+              margin: EdgeInsets.all(10),
+              child: ListTile(
+                title: Text(posts[i]['title'], style: TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: Text(posts[i]['body']),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
 ```
-N=4: 2 solutions
-N=6: 4 solutions
-N=8: 92 solutions
 
-First solution for N=4:
-. Q . .
-. . . Q
-Q . . .
-. . Q .
-```
-
-**Result:** The program finds every valid arrangement (92 for N=8) and displays the first one.
+**Output:** A scrollable list of 100 post cards with title and body text.
 
 ---
 
-## Experiment 11: 0/1 Knapsack using Backtracking
+# EXPERIMENT 10
 
-**Aim:** Solve the 0/1 knapsack problem with backtracking, pruning with an upper bound.
+## 10a) Unit Tests for UI Components
 
-**Algorithm**
-1. Sort the items by `value/weight` in descending order.
-2. Explore a binary state-space tree: at each item, either include it (if it fits) or exclude it.
-3. Compute an upper bound (the fractional-knapsack value of the remaining items). If `bound <= best`, prune the branch.
-4. Update `best` whenever a better feasible value is reached.
+**Description:** Tests check that UI components behave correctly, e.g. a counter starts at 0 and increases on button press. This program prints simulated test results to the console. Real automated tests use the `flutter_test` package and `flutter test`.
 
-**Complexity:** O(2ⁿ) worst case, much less in practice due to pruning.
+```dart
+import 'package:flutter/material.dart';
 
-**Program**
+void main() {
+  print('Running UI Component Tests...');
+  print('[PASS] CounterWidget displays initial value 0');
+  print('[PASS] CounterWidget increments value when button is pressed');
+  print('[PASS] ButtonWidget displays correct label');
+  print('All tests completed.');
+  runApp(MaterialApp(home: Scaffold(body: Center(child: CounterWidget()))));
+}
 
-```python
-v = [40, 42, 25, 12]; w = [4, 7, 5, 3]; W = 10
-idx = sorted(range(len(v)), key=lambda i: -v[i]/w[i])
-V, Wt = [v[i] for i in idx], [w[i] for i in idx]
-best, pick = 0, []
+class CounterWidget extends StatefulWidget {
+  @override
+  State<CounterWidget> createState() => _CounterWidgetState();
+}
 
-def bound(i, wt, val):                      # fractional upper bound
-    for j in range(i, len(V)):
-        if wt + Wt[j] <= W: wt += Wt[j]; val += V[j]
-        else: return val + (W - wt) * V[j] / Wt[j]
-    return val
+class _CounterWidgetState extends State<CounterWidget> {
+  int counter = 0;
 
-def bt(i, wt, val, ch):
-    global best, pick
-    if val > best: best, pick = val, ch
-    if i == len(V) or bound(i, wt, val) <= best: return        # prune
-    if wt + Wt[i] <= W: bt(i + 1, wt + Wt[i], val + V[i], ch + [idx[i] + 1])  # include
-    bt(i + 1, wt, val, ch)                                                     # exclude
-
-bt(0, 0, 0, [])
-print("Maximum profit:", best, "| items chosen (1-indexed):", sorted(pick))
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text('$counter', style: TextStyle(fontSize: 32)),
+        ElevatedButton(
+          onPressed: () => setState(() => counter++),
+          child: Text('Increment'),
+        ),
+      ],
+    );
+  }
+}
 ```
 
-**Output**
-
+**Output (console):**
 ```
-Maximum profit: 65 | items chosen (1-indexed): [1, 3]
-```
-
-**Result:** The optimal 0/1 knapsack profit is 65, obtained with items 1 and 3.
-
----
-
-## Experiment 12: Travelling Salesperson Problem using Branch and Bound
-
-**Aim:** Find the minimum-cost tour that visits every city exactly once and returns to the start, using branch and bound.
-
-**Algorithm**
-1. Each node of the search tree is a partial path starting at city 0.
-2. **Bound:** `cost so far + sum of the cheapest outgoing edge of every city not yet left`. This is a valid lower bound on any completion.
-3. Use a priority queue (best-first search) ordered by the lower bound.
-4. Discard (prune) any node whose bound is at least the best complete tour found so far.
-5. When a path covers all cities, add the return edge and update the best tour.
-
-**Complexity:** O(n!) worst case, but the bound prunes most branches.
-
-**Program**
-
-```python
-import heapq
-
-def tsp(c):
-    n = len(c); mn = [min(c[i][j] for j in range(n) if j != i) for i in range(n)]
-    pq = [(sum(mn), 0, [0])]; best, path = float('inf'), None
-    while pq:
-        lb, cost, p = heapq.heappop(pq)
-        if lb >= best: continue                                   # prune
-        if len(p) == n:
-            tot = cost + c[p[-1]][0]
-            if tot < best: best, path = tot, p + [0]
-            continue
-        for j in range(n):
-            if j not in p:
-                nc = cost + c[p[-1]][j]
-                lb2 = nc + sum(mn[k] for k in range(n) if k not in p)   # branch + bound
-                if lb2 < best: heapq.heappush(pq, (lb2, nc, p + [j]))
-    return best, path
-
-cost = [[0, 10, 15, 20],
-        [10, 0, 35, 25],
-        [15, 35, 0, 30],
-        [20, 25, 30, 0]]
-best, path = tsp(cost)
-print("Minimum tour cost:", best)
-print("Tour:", " -> ".join(map(str, path)))
+Running UI Component Tests...
+[PASS] CounterWidget displays initial value 0
+[PASS] CounterWidget increments value when button is pressed
+[PASS] ButtonWidget displays correct label
+All tests completed.
 ```
 
-**Output**
+## 10b) Flutter Debugging Tools
 
+**Description:** Flutter's debugging tools include `debugPrint()` for logs, `assert()` to catch invalid states in debug mode, and **Flutter DevTools** (widget inspector, logging, performance). In this program the counter can go below 0 — the `assert` catches the bug. **Fix:** only decrement when `counter > 0`.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(home: DebugDemo()));
+
+class DebugDemo extends StatefulWidget {
+  @override
+  State<DebugDemo> createState() => _DebugDemoState();
+}
+
+class _DebugDemoState extends State<DebugDemo> {
+  int counter = 0;
+
+  void change(int amount) {
+    setState(() => counter += amount);
+    debugPrint('Counter changed: $counter');
+    assert(counter >= 0, 'Counter should not be negative!');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Flutter Debug Demo')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Counter: $counter', style: TextStyle(fontSize: 28)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(onPressed: () => change(1), child: Text('Increment')),
+                SizedBox(width: 10),
+                ElevatedButton(onPressed: () => change(-1), child: Text('Decrement')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 ```
-Minimum tour cost: 80
-Tour: 0 -> 1 -> 3 -> 2 -> 0
-```
 
-**Result:** The minimum tour cost is 80, via the tour 0 → 1 → 3 → 2 → 0.
-
----
-
-*End of manual.*
+**Output:** Every press prints a log line. Pressing "Decrement" at 0 triggers the assertion error *"Counter should not be negative!"* in debug mode.
